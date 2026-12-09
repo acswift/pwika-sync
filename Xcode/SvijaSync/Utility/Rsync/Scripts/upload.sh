@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 
-#  check-connection.sh
-#  SvijaSync
+#  upload.sh
+#  Pwika Sync
 #
 #  Created by Rajesh Ramachandrakurup on 6/2/21.
+#
+#  copies the local SYNC folder to the server
+#  the password comes from the app in RSYNC_PASSWORD, which rsync reads
+#  by itself, so it never appears in the arguments or the Sync Log
 
 rsync_path="$1"
 remote_connection="$2"
-password="$3"
-success="$4"
+success="$3"
 
 exclusions=(
     --exclude ".DS_Store"
@@ -16,24 +19,12 @@ exclusions=(
     --exclude ".git"
     --exclude ".command"
     --exclude ".pwd"
+    --exclude "Sync Log.txt"
 )
 
-# added 220205 by Andrew
-
-#   no_images=SYNC/SYSTEM/SVG\ Files/
-#   jpg=.jpg
-#   png=.png
-#   
-#   rm -rf "$no_images"*"$jpg"
-#   rm -rf "$no_images"*"$png"
-
+# only SVG files belong in SVG Files (the extglob pattern keeps my.file.svg)
 shopt -s extglob
-svg_folder=SYNC/SYSTEM/SVG\ Files/
-#rm -rf "$svg_folder"*.!(svg) # deletes my.file.svg
-rm -rf "$svg_folder"!(*.svg) 
+svg_folder="SYNC/SYSTEM/SVG Files/"
+rm -rf "$svg_folder"!(*.svg)
 
-# end added 220205
-
-export RSYNC_PASSWORD=$password
-"$rsync_path" -azq --delete "${exclusions[@]}" "SYNC/" $remote_connection && echo "$success"
-RSYNC_PASSWORD=
+"$rsync_path" -azq --delete "${exclusions[@]}" "SYNC/" "$remote_connection" && echo "$success"

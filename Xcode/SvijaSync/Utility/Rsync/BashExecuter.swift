@@ -40,7 +40,7 @@ public class BashExecuter {
         callback()
     }
     
-    func execute(_ file: String, type: String, args: [String], dirPath: String, callback: @escaping BashCallBack) {
+    func execute(_ file: String, type: String, args: [String], dirPath: String, environment: [String: String] = [:], callback: @escaping BashCallBack) {
         guard !(currentProcess?.isRunning ?? false) else {
 			log.verbose("♻️ BashExecuter \(#line): Current Process already running")
             callback(.failure(.alreadyRunning))
@@ -57,6 +57,7 @@ public class BashExecuter {
             task.launchPath = Bundle.main.path(forResource: file, ofType: type)
             task.currentDirectoryPath = dirPath
             task.arguments = args
+            task.environment = ProcessInfo.processInfo.environment.merging(environment) { _, new in new }
 
             let pipe = Pipe()
             task.standardOutput = pipe
