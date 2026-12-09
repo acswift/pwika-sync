@@ -45,17 +45,14 @@ public class RsyncManager: RsyncManagerInterface {
         bash.execute(script.file, type: script.ext, args: finalArgs, dirPath: dirPath, environment: environment, callback: callback)
     }
 	
+	// always the app's own rsync: the one in macOS (openrsync since macOS 14)
+	// can't talk to an rsync daemon (user@host::module)
 	private var rsyncArg: String {
-		if #available(macOS 14, *) {
-			guard let rsyncPath = Bundle.main.rsyncPath else {
-				debugPrint("❌[IMPORTANT] RsyncManager \(#line): Error: Embeded rsync binary not found")
-				debugPrint("❌[IMPORTANT] RsyncManager \(#line): Make sure to add rsync-debug executable to your current target.")
-				return "rsync"
-			}
-			return rsyncPath
-		} else {
-			return "rsync"
+		guard let rsyncPath = Bundle.main.rsyncPath else {
+			log.error("❌ RsyncManager \(#line): no rsync binary in the app's Resources")
+			return "rsync-missing-from-app"
 		}
+		return rsyncPath
 	}
 
 }
@@ -92,12 +89,13 @@ fileprivate struct Script {
 
 private extension Bundle {
 	
+	// debug builds prefer rsync-debug (no sandbox entitlements) when the
+	// target bundles it, and otherwise use the regular one
 	var rsyncPath: String? {
 		#if DEBUG
-		path(forResource: "rsync-debug", ofType:nil)
-		#else
-		path(forResource: "rsync", ofType:nil)
+		if let debugPath = path(forResource: "rsync-debug", ofType: nil) { return debugPath }
 		#endif
+		return path(forResource: "rsync", ofType: nil)
 	}
 
 }
