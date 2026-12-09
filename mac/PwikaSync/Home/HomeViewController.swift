@@ -198,7 +198,7 @@ class HomeViewController: NSViewController {
   }
   
   @IBAction func answersButtonAction(_ sender: Any) {
-    let urlString = "https://tech.svija.love/fromsync"
+    let urlString = "https://github.com/acswift/pwika/wiki"
     if let answersURL = URL(string: urlString) { NSWorkspace.shared.open(answersURL) }
     else { return }
   }
