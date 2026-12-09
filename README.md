@@ -58,3 +58,8 @@ docs/
 ```
 
 ---
+### License
+
+[MIT](LICENSE), except the bundled `rsync` binary (`mac/PwikaSync/Utility/Rsync/Binaries/`): it's [rsync 3.2.7](https://download.samba.org/pub/rsync/src/rsync-3.2.7.tar.gz), unmodified, under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html), and its source is at [rsync.samba.org](https://rsync.samba.org).
+
+---
