@@ -89,13 +89,9 @@ fileprivate struct Script {
 
 private extension Bundle {
 	
-	// debug builds prefer rsync-debug (no sandbox entitlements) when the
-	// target bundles it, and otherwise use the regular one
+	// rsync 3.2.7, bundled in Resources and signed to run inside the sandbox
 	var rsyncPath: String? {
-		#if DEBUG
-		if let debugPath = path(forResource: "rsync-debug", ofType: nil) { return debugPath }
-		#endif
-		return path(forResource: "rsync", ofType: nil)
+		path(forResource: "rsync", ofType: nil)
 	}
 
 }
