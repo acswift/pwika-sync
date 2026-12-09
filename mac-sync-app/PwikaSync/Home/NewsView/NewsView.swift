@@ -22,7 +22,8 @@ class NewsView: NSView {
     textLabel.isHidden = true
     messageLabel.isHidden = true
     
-    newsWebView.loadHTMLString(html + Text.News.Placeholder.message + "</body></html>", baseURL: nil)
+    // the fallback text shows at once; real news replaces it if it arrives
+    newsWebView.loadHTMLString(html + Text.News.Placeholder.text + "</body></html>", baseURL: nil)
     newsWebView.setValue(false, forKey: "drawsBackground")
     toolTip = Text.Home.Tooltip.newsView
     
