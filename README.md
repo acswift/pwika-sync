@@ -1,9 +1,7 @@
 
-*Updated 10 October, 2023 · Toulouse*
+![Pwika: SVG-based websites built in Adobe Illustrator][logo]
 
-![Svija: SVG-based websites built in Adobe Illustrator][logo]
-
-[logo]: http://files.svija.love/github/readme-logo.png "Svija: SVG-based websites built in Adobe Illustrator"
+[logo]: images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
 
 ### Svija Synch 1.0.7
 
@@ -21,3 +19,9 @@ Passwords have just been expanded to allow:
 - accented characters
 - `!"#$%&'()*+,-./:;<=>?@[\]^_\`{|}~£€¥`
 
+----------------------------------------
+
+Also in this repo:
+
+- [windows/winscp.md](windows/winscp.md) — syncing on Windows with WinSCP, gathered from the Pwika wiki
+- [scripts/sync.sh](scripts/sync.sh) — the old shell installer for sync folders, moved here from pwika-admin; not yet updated for Pwika
