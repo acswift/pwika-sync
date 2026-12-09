@@ -31,18 +31,18 @@ public class RsyncManager: RsyncManagerInterface {
 	
 	/// A Helper function to quickly check the version of rsync, This will provide a callback failed , however the console will print the rsync version.
 	public func checkVersion(callback: @escaping BashCallBack) {
-		let finalArgs = [rsyncArg, successCheck]
-		execute(Script(file: "version", ext: "sh"), args: finalArgs, dirPath: "/", callback: callback)
+		execute(Script(file: "version", ext: "sh"), args: [successCheck], dirPath: "/", callback: callback)
 	}
 
     public func execute(_ operation: OperationType, connection: SiteConnection, callback: @escaping BashCallBack) {
 		let extraArgs = operation == .fetchLastOwner ? [connection.lastModifiedTextRelativePath] : []
-        execute(operation.script, args: extraArgs + connection.basicArgs, dirPath: connection.localPath, callback: callback)
+        execute(operation.script, args: extraArgs + connection.basicArgs, dirPath: connection.localPath,
+                environment: ["RSYNC_PASSWORD": connection.password], callback: callback)
     }
 
-    private func execute(_ script: Script, args: [String], dirPath: String, callback: @escaping BashCallBack) {
+    private func execute(_ script: Script, args: [String], dirPath: String, environment: [String: String] = [:], callback: @escaping BashCallBack) {
 		let finalArgs = [rsyncArg] + args
-        bash.execute(script.file, type: script.ext, args: finalArgs, dirPath: dirPath, callback: callback)
+        bash.execute(script.file, type: script.ext, args: finalArgs, dirPath: dirPath, environment: environment, callback: callback)
     }
 	
 	private var rsyncArg: String {
@@ -64,8 +64,9 @@ let successCheck = "success"
 
 fileprivate extension SiteConnection {
 
-    // Remote connection, password, success check word
-    var basicArgs: [String] { [remoteSyncAddress,  password, successCheck] }
+    // remote connection, success check word: the password goes in the
+    // environment instead, so it never shows up in the log or in ps
+    var basicArgs: [String] { [remoteSyncAddress, successCheck] }
 
 }
 
