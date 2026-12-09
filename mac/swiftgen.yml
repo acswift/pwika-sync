@@ -3,7 +3,7 @@
 ##   SwiftGen will parse all `.strings` files found in that folder.
  strings:
    inputs:
-     - SvijaSync/Strings/en.lproj
+     - PwikaSync/Strings/en.lproj
    outputs:
      - templateName: structured-swift5
-       output: SvijaSync/Strings/Strings+Generated.swift
+       output: PwikaSync/Strings/Strings+Generated.swift
