@@ -28,31 +28,30 @@ class NewsViewModel {
     return Bundle.main.object(forInfoDictionaryKey: "CFBundleIdentifier") as? String ?? ""
   }
   
+  // asks msg.pwika.com for this version's news; anything but a quick 200
+  // answer keeps the fallback text
   func fetchContent(completion: @escaping (NewsData) -> ()) {
-    
-    DispatchQueue(label: "News-data-queue").async { [weak self] in
+    let time = Int(TimeInterval.epochNow)
+    let urlString = Constant.newsUrl + "/\(appVersion)/\(bundleID)-\(Text.News.language).txt?\(time)"
+    guard let url = URL(string: urlString) else {
+      completion(placeholder)
+      return
+    }
+
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 5
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+
+    URLSession.shared.dataTask(with: request) { [weak self] data, response, _ in
       guard let self = self else { return }
-      let time = Int(TimeInterval.epochNow)
-//    let urlString = Constant.newsUrl + "/\(self.bundleID)-\(self.appVersion)/\(Text.News.language).txt?\(time)"
-      debugPrint(Constant.newsUrl + "/\(self.appVersion)/\(self.bundleID)-\(Text.News.language).txt?\(time)")
-      let urlString = Constant.newsUrl + "/\(self.appVersion)/\(self.bundleID)-\(Text.News.language).txt?\(time)"
-      debugPrint("💥" + "\(self.bundleID)")
-      let _url = URL(string: urlString)
-      guard let url = _url,
-            let string = try? String(contentsOf: url) else {
+      guard (response as? HTTPURLResponse)?.statusCode == 200,
+            let data = data,
+            let text = String(data: data, encoding: .utf8),
+            !text.isEmpty else {
         completion(self.placeholder)
         return
       }
-      //let contents = string.components(separatedBy: .newlines)
-      /*guard contents.count > 2 else {
-       completion(self.placeholder)
-       return
-       }
-       let text = contents[0]
-       let message = contents[1] + "\n" + contents[2]*/
-      let text = string
-      let message = ""
-      completion(NewsData(text: text, message: message))
-    }
+      completion(NewsData(text: text, message: ""))
+    }.resume()
   }
 }
