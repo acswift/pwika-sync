@@ -5,103 +5,127 @@
 
 On a Mac, Pwika Sync keeps the `SYNC` folder on your computer and the `SYNC` folder on your website's server identical. On Windows the same job is done by [WinSCP](https://winscp.net), a free file-transfer program.
 
-This page gathers the WinSCP steps from the user guide in the [Pwika wiki](https://github.com/acswift/pwika/wiki), where the full pages live:
+You'll need the **Connect ID** and **Sync password** from your Pwika email.
 
-- [PC – Installing Pwika](https://github.com/acswift/pwika/wiki/PC-%E2%80%93-Installing-Pwika)
-- [PC – Downloading Your Website](https://github.com/acswift/pwika/wiki/PC-%E2%80%93-Downloading-Your-Website)
-- [PC – Changing the Text on a Page](https://github.com/acswift/pwika/wiki/PC-%E2%80%93-Changing-the-Text-on-a-Page)
-- [WinSCP Host Key Warning](https://github.com/acswift/pwika/wiki/WinSCP-Host-Key-Warning)
+---
+### A Typical Design Session
+
+Once everything below is set up, a session looks like this:
+
+1. double-click your website's shortcut on the desktop
+2. type **Ctrl-S**, then **OK**, to download any changes (if someone else might have worked on the site)
+3. type **Ctrl-U**, then **Start**: from now on, every page you save in Illustrator is uploaded automatically
+
+When you're done, click **Stop**, then **Close**, and quit WinSCP.
 
 ---
 ### 1. Install WinSCP
 
-- download WinSCP from [winscp.net](https://winscp.net/eng/download.php) (watch out for the ads)
-- install it normally
+- download WinSCP from [winscp.net](https://winscp.net/eng/download.php): the big green **Download WinSCP** button (watch out for the ads around it)
+- when installing, choose **Typical installation** and the **Commander** interface
+
+In File Explorer, create a folder for your website, for example `Documents\example.com`.
 
 ---
 ### 2. Connect to Your Website
 
-Open WinSCP and enter the information from your **Pwika email**:
+Open WinSCP. In the **Login** window, enter:
+
+- **File protocol:** SFTP
+- **Host name:** your website's address (example.com)
+- **User name:** your Connect ID
+- **Password:** your Sync password
 
 ![](images/1-new-site-config.jpg)
 
-**Click the arrow** to the right of the **Save ▼** button and choose **Set Defaults**:
+Click **Login**. When asked "**Continue connecting to an unknown server?**", click **Accept**.
 
-![](images/2-save-set-defaults.jpg)
+---
+### 3. Download Your Website
 
-Click the **green Login button** to connect to your site:
+You now see your computer in the left pane and your website in the right pane.
 
-- choose **Yes** when asked "**Continue connecting to an unknown server?**"
+1. in the **left pane**, go into the folder you created in step 1 (double-click a folder to enter it)
+2. drag **`SYNC`** from the right pane to the left pane, and click **OK**
 
-You should now see **your documents** in the left pane and **your website files** in the right pane:
+Then double-click `SYNC` in **both** panes to enter it. The left pane should end in `example.com\SYNC\`, and the right pane should show `/SYNC/`:
 
 ![](images/3-initial-view-1.jpg)
 
-*Note: `SYNC` must be uppercase even though it is lowercase in the image.*
+Both sides must always end in `SYNC`. With Pwika, you never need to navigate anywhere else in WinSCP.
+
+*The screenshots come from an older version: wherever they show `sync` in lowercase or `/home/example/sync`, yours will say `SYNC` and `/SYNC`.*
 
 ---
-### 3. Download Your Website Files
+### 4. Save the Site, with a Desktop Shortcut
 
-In the **left pane**, navigate to where you'd like to keep your website, then:
-
-- create a folder (F7) with the **name of the website** (example.com)
-- create a folder inside it called **`SYNC`**
-- double-click until you are **inside the `SYNC` folder**
-
-**Select everything** in the right pane except the "..", and **drag it to the left pane**:
-
-![](images/4-copy-all-1.jpg)
-
-*The ".." is not a real folder — it's a shortcut to the parent folder.*
-
----
-### 4. Save the Configuration
-
-Type Ctrl-N to bring up the Login window, then:
-
-- **select** your website
-- click the **Advanced ▼** button
-- in the left column choose **Directories**
-
-Fill out the directories as follows:
-
-- **Remote:** `/home/example/SYNC`, replacing "example" with your Connect ID
-- **Local:** click **…** and navigate to the `SYNC` folder from step 3
-- check **Synchronize browsing**
-- click **OK**
+1. menu **Tabs › Save Session as Site…**
+   - name it after your website (example.com)
+   - check **Save password** and **Create desktop shortcut**
+2. type **Ctrl-N** to open the Site Manager, select your site, click **Edit**, then **Advanced**
+3. under **Environment › Directories**:
+   - **Remote directory:** `/SYNC`
+   - **Local directory:** the `SYNC` folder from step 3, for example `C:\Users\you\Documents\example.com\SYNC`
+   - uncheck **Remember last used directory**, so WinSCP always opens in the right place
+4. click **OK**, **Save**, then **Close**
 
 ![](images/5-choose-directories-1.jpg)
 
 ---
-### 5. Keep Your Website Up to Date While You Work
+### 5. Set Up the Two Kinds of Sync
 
-Go to menu **Commands › Keep Remote Directory up to Date…** (Ctrl-U).
+#### Downloading: Ctrl-S
 
-The first time, choose **these options**:
+Type **Ctrl-S** (Synchronize). Check that both directories end in `SYNC`, then choose:
+
+- **Direction:** Local
+- **Mode:** Mirror files
+- check only **Delete files**, **File size** and **Use same options next time**
+
+Click **OK** to download.
+
+#### Uploading While You Work: Ctrl-U
+
+Type **Ctrl-U** (Commands › Keep Remote Directory up to Date…), then check:
+
+- on the left: **Delete files**, **Update subdirectories**, **Continue on error**, **Use same options next time**
+- on the right: only **Synchronize on start**
 
 ![](images/6-cmd-u-options-1.jpg)
 
-Click **Start**. From now on, every page saved with Pwika Tools in Illustrator (the `.ai` file and its SVG) is uploaded automatically.
-
-To end the design session, **click Stop** and quit WinSCP:
+Click **Start**. Every page saved in Illustrator (the `.ai` file and its SVG) is now uploaded as soon as it's saved. Click **Stop** to end the session:
 
 ![](images/7-click-stop-1.jpg)
 
-#### Simplifying the Interface
+---
+### 6. Tidy Up
 
-The WinSCP interface is very cluttered. To simplify it, **uncheck everything** under:
+- the WinSCP interface is very cluttered: to simplify it, uncheck everything under **Options › Toolbars**, **Options › Left Panel** and **Options › Right Panel**, keeping only **Tabs**
+- quit WinSCP, click **Yes** (close without saving) and check **Never ask me again**
+- delete WinSCP's own desktop shortcut, keeping only the one for your website; you can right-click it and choose **Pin to taskbar**
 
-- Options › Toolbars
-- Options › Left Panel
-- Options › Right Panel
+---
+### Installing the Fonts
 
-Only **Tabs** should stay checked.
+1. go to `SYNC\SYSTEM\Fonts\TTF & OTF`
+2. select everything and copy (Ctrl-C)
+3. go to `C:\Windows\Fonts` and paste (Ctrl-V)
+4. restart Illustrator
 
 ---
 ### If WinSCP Warns of a "Potential Security Breach"
 
-When your website moves to a new server, the server's SSH key fingerprint changes, and WinSCP shows this warning:
+When your website moves to a new server, the server's key fingerprint changes, and WinSCP shows this warning:
 
 ![](images/winscp-hostkey.jpg)
 
 If you were told your website was moving, click **Update** and continue working normally.
+
+---
+### Uninstalling WinSCP
+
+To remove your saved passwords before uninstalling: Ctrl-N to open the Site Manager, then **Tools › Cleanup…**.
+
+The full user guide is in the [Pwika wiki](https://github.com/acswift/pwika/wiki).
+
+---
