@@ -7,7 +7,7 @@
 #         3. Put this script in the project folder, next to SYNC.
 #            (The first download creates SYNC if it isn't there.)
 #
-# Usage:  ./pwika-sync.sh
+# Usage:  Double-click it in the Finder, or: ./pwika-sync.command
 #
 # Written for bash 3.2, the version included with macOS.
 
@@ -507,7 +507,7 @@ capitalize() {
 
 # Usage: fail MESSAGE
 fail() {
-  echo "pwika-sync.sh: $1" >&2
+  echo "pwika-sync.command: $1" >&2
   exit 1
 }
 

@@ -7,7 +7,7 @@
 
 ### Pwika Sync in Terminal
 
-`pwika-sync.sh` keeps a website's `SYNC` folder identical to the copy on the server. It does the same job as the [Mac app](../mac-sync-app/), in a Terminal window.
+`pwika-sync.command` keeps a website's `SYNC` folder identical to the copy on the server. It does the same job as the [Mac app](../mac-sync-app/), in a Terminal window.
 
 ---
 ### Setting Up
@@ -18,9 +18,9 @@
    brew install rsync
    ```
 
-2. copy `pwika-sync.sh` into your project folder, the one that contains `SYNC`. For a new project, use an empty folder: the first download creates `SYNC`.
+2. copy `pwika-sync.command` into your project folder, the one that contains `SYNC`. For a new project, use an empty folder: the first download creates `SYNC`.
 
-3. open `pwika-sync.sh` in a text editor and fill in the two lines at the top, using the address and Connect ID in your welcome email:
+3. open `pwika-sync.command` in a text editor and fill in the two lines at the top, using the address and Connect ID in your welcome email:
 
    ```bash
    SITE='example.pwika.com'
@@ -30,14 +30,22 @@
 ---
 ### Using It
 
-In Terminal, go to the project folder and start the script:
+Double-click `pwika-sync.command` in the Finder. It opens in a Terminal window.
+
+If macOS refuses to open it, click **Done**, go to **System Settings → Privacy & Security**, then click **Open Anyway** next to its name. You should only have to do this once: macOS is cautious with downloaded scripts.
+
+You can also start it from Terminal:
 
 ```bash
 cd ~/Desktop/example.pwika.com
-./pwika-sync.sh
+./pwika-sync.command
 ```
 
-If Terminal answers `Permission denied`, type `bash pwika-sync.sh` instead.
+If Terminal answers `Permission denied`, or the Finder says that you don't have access privileges, make the script executable:
+
+```bash
+chmod +x pwika-sync.command
+```
 
 The first time, the script asks for your first name, to show other people who last worked on the site, then for [your password](#your-password). Once it has connected, press a key:
 

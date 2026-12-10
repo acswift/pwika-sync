@@ -13,7 +13,7 @@ A Pwika website is a folder called `SYNC`: the designer works on it in Illustrat
 |---|---|---|
 | [mac-sync-app/](mac-sync-app/) | Mac users | **Pwika Sync**, a macOS app: one button to download, one to upload |
 | [windows-ftp-client/](windows-ftp-client/winscp.md) | Windows users | **WinSCP**, set up to mirror the folder while you work |
-| [mac-terminal-script/](mac-terminal-script/) | Mac users at ease in Terminal | `pwika-sync.sh`, a small interactive script (needs `brew install rsync`) |
+| [mac-terminal-script/](mac-terminal-script/) | Mac users at ease in Terminal | `pwika-sync.command`, a small interactive script (needs `brew install rsync`) |
 
 All three talk to the same server, set up by [pwika-server](https://github.com/acswift/pwika-server), with the login that [pwika-admin](https://github.com/acswift/pwika-admin) emails to each new client. Some people use more than one: a designer on a Mac and a colleague on Windows can work on the same site.
 
@@ -52,7 +52,7 @@ windows-ftp-client/
 ├── winscp.md               the WinSCP guide
 └── images/
 mac-terminal-script/
-└── pwika-sync.sh
+└── pwika-sync.command
 docs/
 └── releasing.md            signing, notarizing and publishing a new version
 ```
