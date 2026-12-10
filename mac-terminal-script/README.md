@@ -23,8 +23,8 @@
 3. open `pwika-sync.sh` in a text editor and fill in the two lines at the top, using the address and Connect ID in your welcome email:
 
    ```bash
-   site='example.pwika.com'
-   user='example'
+   SITE='example.pwika.com'
+   CONNECT_ID='example'
    ```
 
 ---
@@ -55,6 +55,6 @@ The first time you run it, the script asks for the password in your welcome emai
 
 Once the server accepts it, the password is saved in the macOS Keychain and the script won't ask again. If it changes one day, the script asks for the new one.
 
-The password is never written in the script, so you can share your copy. To see or delete it, open the Keychain Access app and search for the site's address.
+The password is never written in the script, so you can share your copy. To see or delete it, open the Keychain Access app (it doesn't appear in the Passwords app) and search for the site's address.
 
 ---
