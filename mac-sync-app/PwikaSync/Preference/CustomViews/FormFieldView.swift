@@ -62,56 +62,53 @@ class FormFieldView: NSView {
             return
         }
 
-        let uuid = connection?.uuid ?? UUID().uuidString
-
-        guard let localUrl = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: uuid, force: true) else {
-            return
+        // keeps the folder unless the user asks to change it
+        if let connection = connection, let current = FolderAccess.saved(for: connection) {
+            showAlert(
+                message: Text.Alert.Title.keepFolder,
+                info: current.url.path,
+                style: .informational,
+                okButton: Text.Alert.Button.keepFolder,
+                cancelButton: Text.Alert.Button.changeFolder
+            ) { [weak self] action in
+                // waits for the alert to close before opening the panel
+                DispatchQueue.main.async {
+                    guard let folder = action == .ok ? current : FolderAccess.choose() else { return }
+                    self?.save(url: url, connectId: connectId, password: password, folder: folder)
+                }
+            }
+        } else if let folder = FolderAccess.choose() {
+            save(url: url, connectId: connectId, password: password, folder: folder)
         }
+    }
 
-        guard localUrl.lastPathComponent != "SYNC" else {
+    private func save(url: String, connectId: String, password: String, folder: ProjectFolder) {
+
+        guard folder.url.lastPathComponent != "SYNC" else {
             showAlert(message: Text.Alert.Title.selectProjectFolderWithoutSync, info: Text.Alert.Message.selectProjectFolderWithoutSync)
             return
         }
 
-        let con: SiteConnection
-        if let connection = connection {
-            con = SiteConnection(
-                uuid: connection.uuid,
-                server: url,
-                username: connectId,
-                password: password,
-                localPath: localUrl.path,
-                timestamp: .epochNow,
-                isDefault: connection.isDefault
-            )
-            modify(con)
-			folderDidSelected?()
-        } else {
-            con = SiteConnection(
-                uuid: uuid,
-                server: url,
-                username: connectId,
-                password: password,
-                localPath: localUrl.path,
-                timestamp: .epochNow,
-                isDefault: false
-            )
-            if viewModel.numberOfConnections < Constant.maxConnections {
-                add(con)
-				folderDidSelected?()
-            } else {
-                showAlert(message: Text.Alert.Title.siteLimit, info: Text.Alert.Message.siteLimit)
-            }
+        if connection == nil, viewModel.numberOfConnections >= Constant.maxConnections {
+            showAlert(message: Text.Alert.Title.siteLimit, info: Text.Alert.Message.siteLimit)
+            return
         }
 
-    }
-    
-    private func modify(_ connection: SiteConnection) {
-        handle(status: viewModel.modify(connection))
-    }
+        let con = SiteConnection(
+            uuid: connection?.uuid ?? UUID().uuidString,
+            server: url,
+            username: connectId,
+            password: password,
+            localPath: folder.url.path,
+            timestamp: .epochNow,
+            isDefault: connection?.isDefault ?? false
+        )
 
-    private func add(_ connection: SiteConnection) {
-        handle(status: viewModel.add(connection))
+        let status = connection == nil
+            ? viewModel.add(con, bookmark: folder.bookmark)
+            : viewModel.modify(con, bookmark: folder.bookmark)
+        handle(status: status)
+        folderDidSelected?()
     }
 
     private func handle(status: ConnectionSaveStatus) {

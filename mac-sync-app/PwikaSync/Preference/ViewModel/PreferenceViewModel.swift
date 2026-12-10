@@ -16,8 +16,8 @@ enum PreferenceUpdate {
 
 protocol PreferenceFormInterface {
     var numberOfConnections: Int { get }
-    func add(_ connection: SiteConnection) -> ConnectionSaveStatus
-    func modify(_ connection: SiteConnection) -> ConnectionSaveStatus
+    func add(_ connection: SiteConnection, bookmark: Data) -> ConnectionSaveStatus
+    func modify(_ connection: SiteConnection, bookmark: Data) -> ConnectionSaveStatus
     func checkConnection(_ connection: SiteConnection, completion: @escaping (Bool) -> ())
 }
 
@@ -41,10 +41,14 @@ final class PreferenceViewModel: PreferenceViewModelInterface {
 
     private let siteOperations = SiteConnectionOperation()
 
+    // lastConnection's permission to open its folder, for undo
+    private var lastBookmark: Data?
+
     func remove(site: SiteConnection) {
         siteOperations.remove(site: site)
         preferenceDidUpdate?(site, .remove)
         lastConnection = site
+        lastBookmark = FolderAccess.bookmark(uuid: site.uuid)
     }
 
     func saveName(_ name: String) {
@@ -65,11 +69,13 @@ final class PreferenceViewModel: PreferenceViewModelInterface {
         }
         if status == .success {
             debugPrint("Connection undo success - \(connection)")
+            if let bookmark = lastBookmark { FolderAccess.save(bookmark, uuid: connection.uuid) }
             preferenceDidUpdate?(connection, .undo)
         } else {
             debugPrint("Connection undo failed - \(status)")
         }
         lastConnection = nil
+        lastBookmark = nil
     }
 
 }
@@ -89,7 +95,7 @@ extension PreferenceViewModel: PreferenceFormInterface {
         }
     }
 
-    func add(_ connection: SiteConnection) -> ConnectionSaveStatus {
+    func add(_ connection: SiteConnection, bookmark: Data) -> ConnectionSaveStatus {
         var connection = connection
         if let con = siteOperations.anyExistingServer(connection) {
             connection.isDefault = con.isDefault
@@ -98,6 +104,7 @@ extension PreferenceViewModel: PreferenceFormInterface {
         }
         let status = siteOperations.add(site: connection)
         if status == .success {
+			FolderAccess.save(bookmark, uuid: connection.uuid)
 			siteOperations.makeDefault(site: connection)
             preferenceDidUpdate?(connection, .add)
 			
@@ -105,9 +112,13 @@ extension PreferenceViewModel: PreferenceFormInterface {
         return status
     }
 
-    func modify(_ connection: SiteConnection) -> ConnectionSaveStatus {
+    func modify(_ connection: SiteConnection, bookmark: Data) -> ConnectionSaveStatus {
+        // output.site is the site as it was; its uuid differs from connection's
+        // when the new URL is one that another site already has
         let output = siteOperations.modify(site: connection)
+        lastBookmark = FolderAccess.bookmark(uuid: output.site.uuid)
         if output.status == .success {
+			FolderAccess.save(bookmark, uuid: output.site.uuid)
 			siteOperations.makeDefault(site: output.site)
             preferenceDidUpdate?(output.site, .modify)
         }

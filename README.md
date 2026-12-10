@@ -1,11 +1,6 @@
+![Pwika: SVG-based websites built in Adobe Illustrator](images/github_banner.png)
 
-<!-- vim: set foldmethod=marker fmr=###,--- :-->
-
-![Pwika: SVG-based websites built in Adobe Illustrator][logo]
-
-[logo]: images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
-
-### Pwika Sync
+# Pwika Sync
 
 A Pwika website is a folder called `SYNC`: the designer works on it in Illustrator on their own computer, and the server turns it into the live site. This repo holds the three ways to keep the two copies of `SYNC` identical:
 
@@ -13,12 +8,11 @@ A Pwika website is a folder called `SYNC`: the designer works on it in Illustrat
 |---|---|---|
 | [mac-sync-app/](mac-sync-app/) | Mac users | **Pwika Sync**, a macOS app: one button to download, one to upload |
 | [windows-ftp-client/](windows-ftp-client/winscp.md) | Windows users | **WinSCP**, set up to mirror the folder while you work |
-| [mac-terminal-script/](mac-terminal-script/) | Mac users at ease in Terminal | `sync.sh`, an interactive script (not yet updated for Pwika) |
+| [mac-terminal-script/](mac-terminal-script/) | Mac users at ease in Terminal | `pwika-sync.command`, a small interactive script (needs `brew install rsync`) |
 
 All three talk to the same server, set up by [pwika-server](https://github.com/acswift/pwika-server), with the login that [pwika-admin](https://github.com/acswift/pwika-admin) emails to each new client. Some people use more than one: a designer on a Mac and a colleague on Windows can work on the same site.
 
----
-### The Mac App
+## The Mac App
 
 Pwika Sync is a small AppKit app written in Swift. It keeps a list of sites, checks the login, warns when someone else changed the site last, and runs rsync for the actual transfer:
 
@@ -38,8 +32,7 @@ Choose the **Pwika Sync** scheme (or **Pwika Sync Beta**, which installs alongsi
 
 The rsync layer was written by Rajesh Ramachandrakurup in 2021 as a separate Swift package, and later folded into the app.
 
----
-### What's Inside
+## What's Inside
 
 ```text
 mac-sync-app/
@@ -52,14 +45,11 @@ windows-ftp-client/
 ├── winscp.md               the WinSCP guide
 └── images/
 mac-terminal-script/
-└── sync.sh
+└── pwika-sync.command
 docs/
 └── releasing.md            signing, notarizing and publishing a new version
 ```
 
----
-### License
+## License
 
 [MIT](LICENSE), except the bundled `rsync` binary (`mac-sync-app/PwikaSync/Utility/Rsync/Binaries/`): it's [rsync 3.2.7](https://download.samba.org/pub/rsync/src/rsync-3.2.7.tar.gz), unmodified, under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html), and its source is at [rsync.samba.org](https://rsync.samba.org).
-
----

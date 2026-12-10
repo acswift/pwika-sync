@@ -17,6 +17,12 @@ internal enum L10n {
     internal static let `continue` = L10n.tr("Localizable", "Alert.Continue", fallback: "Continue")
     /// Ok
     internal static let ok = L10n.tr("Localizable", "Alert.Ok", fallback: "Ok")
+    internal enum Button {
+      /// Change Folder…
+      internal static let changeFolder = L10n.tr("Localizable", "Alert.Button.changeFolder", fallback: "Change Folder…")
+      /// Keep Folder
+      internal static let keepFolder = L10n.tr("Localizable", "Alert.Button.keepFolder", fallback: "Keep Folder")
+    }
     internal enum Confirmation {
       internal enum Message {
         ///  has modified the site.
@@ -78,6 +84,8 @@ internal enum L10n {
       internal static let inaccessible = L10n.tr("Localizable", "Alert.Title.inaccessible", fallback: "Project folder inaccessible")
       /// Some characters are not allowed
       internal static let invalidCharacters = L10n.tr("Localizable", "Alert.Title.invalidCharacters", fallback: "Some characters are not allowed")
+      /// Keep the Current Project Folder?
+      internal static let keepFolder = L10n.tr("Localizable", "Alert.Title.keepFolder", fallback: "Keep the Current Project Folder?")
       /// Configuration Incomplete
       internal static let missingName = L10n.tr("Localizable", "Alert.Title.missingName", fallback: "Configuration Incomplete")
       /// Nothing to Upload
@@ -171,8 +179,8 @@ internal enum L10n {
       internal static let remove = L10n.tr("Localizable", "Preference.Button.remove", fallback: "Remove")
       /// Undo
       internal static let undo = L10n.tr("Localizable", "Preference.Button.undo", fallback: "Undo")
-      /// Set Folder
-      internal static let update = L10n.tr("Localizable", "Preference.Button.update", fallback: "Set Folder")
+      /// Save
+      internal static let update = L10n.tr("Localizable", "Preference.Button.update", fallback: "Save")
     }
     internal enum Help {
       /// Pwika is free — create an account at <a href="https://pwika.com/fromsync">pwika.com</a>.
@@ -225,8 +233,8 @@ internal enum L10n {
       internal static let remove = L10n.tr("Localizable", "Preference.Tooltip.remove", fallback: "Delete the selected configuration")
       /// Undo all changes
       internal static let undo = L10n.tr("Localizable", "Preference.Tooltip.undo", fallback: "Undo all changes")
-      /// Update this configuration and select a project folder
-      internal static let update = L10n.tr("Localizable", "Preference.Tooltip.update", fallback: "Update this configuration and select a project folder")
+      /// Save the changes to this configuration
+      internal static let update = L10n.tr("Localizable", "Preference.Tooltip.update", fallback: "Save the changes to this configuration")
       /// The address of the website without http or /
       internal static let url = L10n.tr("Localizable", "Preference.Tooltip.url", fallback: "The address of the website without http or /")
       /// Visit pwika.com in your browser.

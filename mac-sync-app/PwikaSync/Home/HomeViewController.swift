@@ -167,7 +167,7 @@ class HomeViewController: NSViewController {
       return
     }
     
-    let url = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+    let url = FolderAccess.url(for: connection)
     defer {
       url?.stopAccessingSecurityScopedResource()
     }

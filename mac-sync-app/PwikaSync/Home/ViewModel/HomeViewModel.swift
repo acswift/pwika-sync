@@ -59,7 +59,7 @@ class HomeViewModel: HomeViewModelInterface  {
   }
   
 	func fetchLastOwner(connection: SiteConnection, completion: @escaping (LastOwnerFetchCheck) -> ()) {
-		let localUrl = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+		let localUrl = FolderAccess.url(for: connection)
 		guard localUrl?.startAccessingSecurityScopedResource() ?? false else {
 			completion(.fail)
 			return
@@ -86,7 +86,7 @@ class HomeViewModel: HomeViewModelInterface  {
 	}
   
   func download(connection: SiteConnection, completion: @escaping (Bool) -> ()) {
-    let localUrl = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+    let localUrl = FolderAccess.url(for: connection)
     guard localUrl?.startAccessingSecurityScopedResource() ?? false else {
       completion(false)
       return
@@ -102,7 +102,7 @@ class HomeViewModel: HomeViewModelInterface  {
   }
   
   func upload(connection: SiteConnection, completion: @escaping (Bool) -> ()) {
-    let localUrl = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+    let localUrl = FolderAccess.url(for: connection)
     guard localUrl?.startAccessingSecurityScopedResource() ?? false else {
       completion(false)
       return
@@ -127,7 +127,7 @@ class HomeViewModel: HomeViewModelInterface  {
   }
   
   func downloadCheck(_ connection: SiteConnection) -> DownloadFolderCheck {
-    let url = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+    let url = FolderAccess.url(for: connection)
     defer {
       url?.stopAccessingSecurityScopedResource()
     }
@@ -146,7 +146,7 @@ class HomeViewModel: HomeViewModelInterface  {
   }
   
   func uploadCheck(_ connection: SiteConnection) -> UploadFolderCheck {
-    let url = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: connection.uuid)
+    let url = FolderAccess.url(for: connection)
     defer {
       url?.stopAccessingSecurityScopedResource()
     }

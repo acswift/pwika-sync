@@ -33,7 +33,7 @@ enum Logger {
 extension SiteConnection {
 
 	func addLog() {
-		let localUrl = FolderAccess.promptDirectoryPermissionIfRequired(bookmarkKey: uuid)
+		let localUrl = FolderAccess.url(for: self)
 		guard localUrl?.startAccessingSecurityScopedResource() ?? false else {
 			return
 		}
