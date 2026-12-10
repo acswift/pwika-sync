@@ -55,6 +55,27 @@ The first time you run it, the script asks for the password in your welcome emai
 
 Once the server accepts it, the password is saved in the macOS Keychain and the script won't ask again. If it changes one day, the script asks for the new one.
 
-The password is never written in the script, so you can share your copy. To see or delete it, open the Keychain Access app (it doesn't appear in the Passwords app) and search for the site's address.
+The password is never written in the script, so you can share your copy.
+
+---
+### Finding the Saved Password
+
+The password isn't in the Passwords app, which shows things like website logins and passkeys. It's an "application password" in your Mac's login keychain.
+
+To check that it's there, without showing it, use your own address and Connect ID:
+
+```bash
+security find-generic-password -s example.pwika.com -a example
+```
+
+Terminal answers with a description of the entry, or `The specified item could not be found in the keychain`.
+
+To see or delete the password, open the Keychain Access app and search for the site's address:
+
+```bash
+open -a "Keychain Access"
+```
+
+If you keep the password in the Passwords app too, the script can't read that copy: paste it when the script asks.
 
 ---
