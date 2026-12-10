@@ -7,14 +7,14 @@
 #   keeps a Pwika site's SYNC folder identical to the one on the server
 #
 #   1. install rsync, once:  brew install rsync
-#   2. fill in the three lines below, from the welcome email
+#   2. fill in the two lines below, from the welcome email
 #   3. put this script in the site's project folder and run it
 #
 #   the SYNC folder is created next to the script by the first download
+#   the password is asked for once, then kept in the macOS Keychain
 
 site='example.pwika.com'
 user='example'
-pass=''
 
 #———————————————————————————————————————— settings
 
@@ -38,6 +38,7 @@ exclusions=(
 ##
 #———————————————————————————————————————— state
 
+pass=''                     # the site's password, once known
 name=''                     # the person using the script
 editor=''                   # the last person to change the site
 error=''                    # what rsync said when it failed
@@ -69,6 +70,7 @@ word_down="$bold$key_down${none}ownload"
 
 ask_command="Choose an option ($bold$key_quit$none to quit)"
 ask_name='What is your first name?'
+ask_password="Password for $user"
 ask_replace_local='Overwrite files on your computer?'
 ask_replace_site='Overwrite website files?'
 
@@ -84,6 +86,7 @@ msg_downloaded='Download complete'
 msg_uploading='press space to stop'
 msg_uploaded='Uploading stopped'
 msg_canceled='Canceled'
+msg_password='Wrong password: try again'
 msg_failed='Synchronization failed'
 msg_nothing='Nothing to upload: the SYNC folder is missing or incomplete'
 ##
@@ -209,9 +212,18 @@ upload(){
 #
 #   sets editor to the last person who changed the site, or to '' if unknown
 #   fetched into a temporary folder, so the SYNC folder isn't touched
+#
+#   this is the first contact with the server, so it checks the password too:
+#   one that was just typed is saved only if the server accepts it
 
 fetch_editor(){
-  local folder code
+  local folder code typed=''
+
+  [[ -n "$pass" ]] || pass="$(saved_password)"
+  if [[ -z "$pass" ]]; then
+    type_password || { status="$msg_canceled"; return 1; }
+    typed=1
+  fi
 
   editor=''
   folder="$(mktemp -d)" || return 1
@@ -220,11 +232,20 @@ fetch_editor(){
   [[ -f "$folder/editor" ]] && editor="$(tr -d '\r\n' < "$folder/editor" | LC_ALL=C tr -d '\000-\037')"
   rm -rf "$folder"
 
+  if [[ "$error" == *'auth failed'* ]]; then
+    pass=''
+    forget_password
+    status="$msg_password"
+    return 1
+  fi
+
   # 23: connected, but the file isn't there
   if (( code != 0 && code != 23 )); then
     status="$msg_failed: $error"
     return 1
   fi
+
+  [[ -n "$typed" ]] && save_password
   return 0
 }
 ##
@@ -253,6 +274,43 @@ change_name(){
   name="$(capitalize "$answer")"
   echo "$name" > "$name_file"
   show_screen
+}
+##
+
+#:::::::::::::::::::::::::::::::::::::::: password
+#
+#   stored in the Keychain under the site's address (visible in Keychain Access)
+
+#———————————————————————————————————————— type_password
+
+type_password(){
+  show_line 21 "$bold$ask_password:$none "
+  IFS='' read -r -s pass || exit 1
+  show_line 21 ''
+  [[ -n "$pass" ]]
+}
+##
+#———————————————————————————————————————— saved_password
+
+saved_password(){
+  security find-generic-password -s "$site" -a "$user" -w 2> /dev/null
+}
+##
+#———————————————————————————————————————— save_password
+#
+#   security -i takes its command from stdin, so the password isn't visible in ps
+
+save_password(){
+  local escaped="${pass//\\/\\\\}"
+  escaped="${escaped//\"/\\\"}"
+  printf 'add-generic-password -U -s "%s" -a "%s" -w "%s"\n' "$site" "$user" "$escaped" |
+    security -i &> /dev/null
+}
+##
+#———————————————————————————————————————— forget_password
+
+forget_password(){
+  security delete-generic-password -s "$site" -a "$user" &> /dev/null
 }
 ##
 
@@ -358,8 +416,8 @@ confirm(){
 #———————————————————————————————————————— check_settings
 
 check_settings(){
-  [[ "$site" != 'example.pwika.com' && -n "$site" && -n "$user" && -n "$pass" ]] ||
-    fail 'fill in site, user and pass at the top of the script'
+  [[ "$site" != 'example.pwika.com' && -n "$site" && -n "$user" ]] ||
+    fail 'fill in site and user at the top of the script'
 }
 ##
 #———————————————————————————————————————— capitalize(words)
