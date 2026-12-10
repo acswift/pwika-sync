@@ -66,6 +66,10 @@
 "Alert.Title.selectProjectFolderWithoutSync" = "Select a Different Folder";
 "Alert.Message.selectProjectFolderWithoutSync" = "Please select a project folder that is not named \"SYNC\".";
 
+"Alert.Title.keepFolder" = "Keep the Current Project Folder?";
+"Alert.Button.keepFolder" = "Keep Folder";
+"Alert.Button.changeFolder" = "Change Folder…";
+
 "Alert.Title.enterName" = "Enter Your Name";
 "Alert.Message.enterName" = "Please enter a nickname. You can change it at any time.";
 
@@ -106,7 +110,7 @@
 "Preference.Button.remove" = "Remove";
 "Preference.Button.add" = "Set Folder";
 "Preference.Button.done" = "Done";
-"Preference.Button.update" = "Set Folder";
+"Preference.Button.update" = "Save";
 
 "Preference.Label.nickname" = "Nickname";
 "Preference.Label.url" = "URL";
@@ -122,7 +126,7 @@
 
 // Preference tooltips
 "Preference.Tooltip.add" = "Select a project folder and save this configuration";
-"Preference.Tooltip.update" = "Update this configuration and select a project folder";
+"Preference.Tooltip.update" = "Save the changes to this configuration";
 "Preference.Tooltip.undo" = "Undo all changes";
 "Preference.Tooltip.remove" = "Delete the selected configuration";
 "Preference.Tooltip.modify" = "Modify the selected configuration or change the project folder";

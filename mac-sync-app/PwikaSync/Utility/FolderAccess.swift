@@ -7,35 +7,62 @@
 
 import Cocoa
 
+/// A folder, with the bookmark that lets the sandboxed app open it again after a relaunch.
+struct ProjectFolder {
+    let url: URL
+    let bookmark: Data
+}
+
 class FolderAccess {
 
-    static func promptDirectoryPermissionIfRequired(bookmarkKey: String, force: Bool = false) -> URL? {
+    /// The site's folder. If permission to open it was lost, asks for it again,
+    /// and only accepts the folder the site already uses.
+    static func url(for connection: SiteConnection) -> URL? {
+        if let url = resolve(uuid: connection.uuid) { return url }
 
-        if !force, let url = restoreFileAccess(bookmarkKey: bookmarkKey) { return url }
+        guard let folder = choose(), folder.url.path == connection.localPath else { return nil }
+        save(folder.bookmark, uuid: connection.uuid)
+        return folder.url
+    }
 
-        let openPanel = makePanel()
-        openPanel.runModal()
+    /// The site's folder if the app can still open it, without asking.
+    static func saved(for connection: SiteConnection) -> ProjectFolder? {
+        guard let url = resolve(uuid: connection.uuid),
+              url.path == connection.localPath,
+              let bookmark = bookmark(uuid: connection.uuid) else { return nil }
+        return ProjectFolder(url: url, bookmark: bookmark)
+    }
 
-        if let url = openPanel.urls.first {
-            saveBookmarkData(url: url, key: bookmarkKey)
-        }
-        return openPanel.urls.first
+    /// Asks for a folder, and returns nil if the user cancels. Saves nothing.
+    static func choose() -> ProjectFolder? {
+        let panel = makePanel()
+        guard panel.runModal() == .OK, let url = panel.url, let bookmark = makeBookmark(url) else { return nil }
+        return ProjectFolder(url: url, bookmark: bookmark)
+    }
+
+    static func bookmark(uuid: String) -> Data? {
+        Storage.value(key: key(uuid))
+    }
+
+    static func save(_ bookmark: Data, uuid: String) {
+        Storage.save(bookmark, key: key(uuid))
     }
 
 }
 
 private extension FolderAccess {
-    
-    static func restoreFileAccess(bookmarkKey: String) -> URL? {
-        guard let bookmarkData: Data = Storage.value(key: "bookmarkData-\(bookmarkKey)") else { return nil }
+
+    static func key(_ uuid: String) -> String { "bookmarkData-\(uuid)" }
+
+    static func resolve(uuid: String) -> URL? {
+        guard let data = bookmark(uuid: uuid) else { return nil }
         do {
             var isStale = false
-            let url = try URL(resolvingBookmarkData: bookmarkData, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &isStale)
+            let url = try URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &isStale)
 
-            if isStale {
-                saveBookmarkData(url: url, key: bookmarkKey)
+            if isStale, let fresh = makeBookmark(url) {
+                save(fresh, uuid: uuid)
             }
-            
             return url
         } catch {
             print("Error resolving bookmark:", error)
@@ -43,12 +70,12 @@ private extension FolderAccess {
         }
     }
 
-    static func saveBookmarkData(url: URL, key: String) {
+    static func makeBookmark(_ url: URL) -> Data? {
         do {
-            let bookmarkData = try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
-            Storage.save(bookmarkData, key: "bookmarkData-\(key)")
+            return try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
         } catch {
-            print("Failed to save bookmark data for \(url)", error)
+            print("Failed to make bookmark for \(url)", error)
+            return nil
         }
     }
 
