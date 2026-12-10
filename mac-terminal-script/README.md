@@ -39,7 +39,7 @@ cd ~/Desktop/example.pwika.com
 
 If Terminal answers `Permission denied`, type `bash pwika-sync.sh` instead.
 
-The first time, the script asks for your first name, to show other people who last worked on the site. Then press a key:
+The first time, the script asks for your first name, to show other people who last worked on the site, then for [your password](#your-password). Once it has connected, press a key:
 
 | key | what it does |
 |---|---|
@@ -51,9 +51,9 @@ The first time, the script asks for your first name, to show other people who la
 ---
 ### Your Password
 
-The first time you press **D** or **U**, the script asks for the password in your welcome email. Type or paste it, then press Return. **Nothing appears as you type**, not even dots.
+The first time you run it, the script asks for the password in your welcome email. Type or paste it, then press Return. **Nothing appears as you type**, not even dots.
 
-Once the server accepts it, the password is saved in the macOS Keychain and the script won't ask again. If it changes one day, the script tells you that the saved one is wrong, and asks for the new one the next time you press **D** or **U**.
+Once the server accepts it, the password is saved in the macOS Keychain and the script won't ask again. If it changes one day, the script asks for the new one.
 
 The password is never written in the script, so you can share your copy. To see or delete it, open the Keychain Access app and search for the site's address.
 

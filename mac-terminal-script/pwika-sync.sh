@@ -39,6 +39,8 @@ exclusions=(
 #———————————————————————————————————————— state
 
 pass=''                     # the site's password, once known
+unsaved=''                  # 1 if it was just typed, so isn't in the Keychain yet
+connected=''                # 1 once the server has accepted it
 name=''                     # the person using the script
 editor=''                   # the last person to change the site
 error=''                    # what rsync said when it failed
@@ -71,6 +73,7 @@ word_down="$bold$key_down${none}ownload"
 ask_command="Choose an option ($bold$key_quit$none to quit)"
 ask_name='What is your first name?'
 ask_password="Password for $user"
+ask_retry="Press return to try again ($bold$key_quit$none to quit)"
 ask_replace_local='Overwrite files on your computer?'
 ask_replace_site='Overwrite website files?'
 
@@ -86,7 +89,8 @@ msg_downloaded='Download complete'
 msg_uploading='press space to stop'
 msg_uploaded='Uploading stopped'
 msg_canceled='Canceled'
-msg_password='Wrong password: try again'
+msg_connecting="Connecting to $site..."
+msg_password='Wrong user or password: try again, or control-C to quit'
 msg_failed='Synchronization failed'
 msg_nothing='Nothing to upload: the SYNC folder is missing or incomplete'
 ##
@@ -105,11 +109,15 @@ main(){
   check_settings
   find_rsync
 
+  # leaves Terminal in order, even after control-C
+  trap 'stty sane 2> /dev/null; echo' EXIT
+
   show_screen
   load_name
-  show_screen
+  until connect; do retry_or_quit; done
 
   while true; do
+    show_screen
     show_status "$status"
     ask "$ask_command"
     key="$REPLY"
@@ -134,7 +142,7 @@ main(){
 #   always asks before replacing files that are already there
 
 download(){
-  fetch_editor || return
+  connect || return
 
   if [[ -n "$(ls SYNC 2> /dev/null)" ]]; then
     if [[ -n "$editor" && "$editor" != "$name" ]]; then
@@ -164,7 +172,7 @@ upload(){
   local key='' mark count=0
 
   sync_is_complete || { status="$msg_nothing"; return; }
-  fetch_editor     || return
+  connect          || return
 
   if [[ -n "$editor" && "$editor" != "$name" ]]; then
     case "$editor" in
@@ -208,45 +216,63 @@ upload(){
   status="$msg_uploaded"
 }
 ##
+#———————————————————————————————————————— connect
+#
+#   asks for the password until the server accepts it, then saves it
+#   fails only if the server can't be reached; also sets editor
+
+connect(){
+  local message=''
+
+  while true; do
+    [[ -n "$pass" ]] || pass="$(saved_password)"
+    [[ -n "$pass" ]] || type_password "$message"
+
+    show_status "$msg_connecting"
+    fetch_editor && break
+
+    if [[ "$error" != *'auth failed'* ]]; then
+      status="$msg_failed: $error"
+      return 1
+    fi
+    pass=''
+    connected=''
+    forget_password
+    message="$msg_password"
+  done
+
+  [[ -n "$unsaved" ]] && save_password
+  [[ -n "$connected" ]] || { connected=1; show_screen; }
+  return 0
+}
+##
 #———————————————————————————————————————— fetch_editor
 #
 #   sets editor to the last person who changed the site, or to '' if unknown
 #   fetched into a temporary folder, so the SYNC folder isn't touched
-#
-#   this is the first contact with the server, so it checks the password too:
-#   one that was just typed is saved only if the server accepts it
 
 fetch_editor(){
-  local folder code typed=''
-
-  [[ -n "$pass" ]] || pass="$(saved_password)"
-  if [[ -z "$pass" ]]; then
-    type_password || { status="$msg_canceled"; return 1; }
-    typed=1
-  fi
+  local folder code
 
   editor=''
   folder="$(mktemp -d)" || return 1
   run_rsync "$remote/$editor_file" "$folder/editor"
   code=$?
-  [[ -f "$folder/editor" ]] && editor="$(tr -d '\r\n' < "$folder/editor" | LC_ALL=C tr -d '\000-\037')"
+  [[ -f "$folder/editor" ]] && editor="$(LC_ALL=C tr -d '\000-\037' < "$folder/editor")"
   rm -rf "$folder"
 
-  if [[ "$error" == *'auth failed'* ]]; then
-    pass=''
-    forget_password
-    status="$msg_password"
-    return 1
-  fi
-
   # 23: connected, but the file isn't there
-  if (( code != 0 && code != 23 )); then
-    status="$msg_failed: $error"
-    return 1
-  fi
+  (( code == 0 || code == 23 ))
+}
+##
+#———————————————————————————————————————— retry_or_quit
 
-  [[ -n "$typed" ]] && save_password
-  return 0
+retry_or_quit(){
+  show_screen
+  show_status "$status"
+  ask "$ask_retry"
+  [[ "$REPLY" == "$key_quit" ]] && close_window
+  status=''
 }
 ##
 #———————————————————————————————————————— load_name
@@ -281,13 +307,17 @@ change_name(){
 #
 #   stored in the Keychain under the site's address (visible in Keychain Access)
 
-#———————————————————————————————————————— type_password
+#———————————————————————————————————————— type_password([message])
 
 type_password(){
-  show_line 21 "$bold$ask_password:$none "
-  IFS='' read -r -s pass || exit 1
+  while [[ -z "$pass" ]]; do
+    show_screen
+    show_status "${1:-}"
+    show_line 21 "$bold$ask_password:$none "
+    IFS='' read -r -s pass || exit 1
+  done
+  unsaved=1
   show_line 21 ''
-  [[ -n "$pass" ]]
 }
 ##
 #———————————————————————————————————————— saved_password
@@ -305,6 +335,7 @@ save_password(){
   escaped="${escaped//\"/\\\"}"
   printf 'add-generic-password -U -s "%s" -a "%s" -w "%s"\n' "$site" "$user" "$escaped" |
     security -i &> /dev/null
+  unsaved=''
 }
 ##
 #———————————————————————————————————————— forget_password
@@ -374,8 +405,10 @@ show_screen(){
   show_line 14 "$bold$label_site $site$none"
   show_line 15 "$bold$label_user $user$none"
   show_line 16 "$bold$label_name $name$none"
-  show_line 18 "$label_up $word_up"
-  show_line 19 "$label_down $word_down"
+  if [[ -n "$connected" ]]; then
+    show_line 18 "$label_up $word_up"
+    show_line 19 "$label_down $word_down"
+  fi
   show_status
 }
 ##
