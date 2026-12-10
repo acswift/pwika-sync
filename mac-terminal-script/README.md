@@ -1,16 +1,10 @@
+![Pwika: SVG-based websites built in Adobe Illustrator](../images/github_banner.png)
 
-<!-- vim: set foldmethod=marker fmr=###,--- :-->
-
-![Pwika: SVG-based websites built in Adobe Illustrator][logo]
-
-[logo]: ../images/github_banner.png "Pwika: SVG-based websites built in Adobe Illustrator"
-
-### Pwika Sync in Terminal
+# Pwika Sync in Terminal
 
 `pwika-sync.command` keeps a website's `SYNC` folder identical to the copy on the server. It does the same job as the [Mac app](../mac-sync-app/), in a Terminal window.
 
----
-### Setting Up
+## Setting Up
 
 1. install rsync with [Homebrew](https://brew.sh) (the version included with macOS can't connect to a Pwika server):
 
@@ -27,8 +21,7 @@
    CONNECT_ID='example'
    ```
 
----
-### Using It
+## Using It
 
 Double-click `pwika-sync.command` in the Finder. It opens in a Terminal window.
 
@@ -56,8 +49,7 @@ The first time, the script asks for your first name, to show other people who la
 | **N** | changes your name |
 | **Q** | quits |
 
----
-### Your Password
+## Your Password
 
 The first time you run it, the script asks for the password in your welcome email. Type or paste it, then press Return. **Nothing appears as you type**, not even dots.
 
@@ -65,8 +57,7 @@ Once the server accepts it, the password is saved in the macOS Keychain and the 
 
 The password is never written in the script, so you can share your copy.
 
----
-### Finding the Saved Password
+## Finding the Saved Password
 
 The password isn't in the Passwords app, which shows things like website logins and passkeys. It's an "application password" in your Mac's login keychain.
 
@@ -85,5 +76,3 @@ open -a "Keychain Access"
 ```
 
 If you keep the password in the Passwords app too, the script can't read that copy: paste it when the script asks.
-
----
