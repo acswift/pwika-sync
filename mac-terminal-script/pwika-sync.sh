@@ -1,28 +1,23 @@
 #!/usr/bin/env bash
-
-# vim: set foldmethod=marker fmr=\#—,\#\# :
-
-#:::::::::::::::::::::::::::::::::::::::: pwika-sync.sh
 #
-#   Keeps a Pwika website's SYNC folder identical to the copy on the server.
+# Keeps a Pwika website's SYNC folder identical to the copy on the server.
 #
-#   Setup:  1. Install rsync with Homebrew: brew install rsync
-#           2. Fill in SITE and CONNECT_ID below, from the welcome email.
-#           3. Put this script in the project folder, next to SYNC.
-#              (The first download creates SYNC if it isn't there.)
+# Setup:  1. Install rsync with Homebrew: brew install rsync
+#         2. Fill in SITE and CONNECT_ID below, from the welcome email.
+#         3. Put this script in the project folder, next to SYNC.
+#            (The first download creates SYNC if it isn't there.)
 #
-#   Usage:  ./pwika-sync.sh
+# Usage:  ./pwika-sync.sh
 #
-#   Written for bash 3.2, the version included with macOS.
+# Written for bash 3.2, the version included with macOS.
 
 SITE='example.pwika.com'
 CONNECT_ID='example'
 
-#———————————————————————————————————————— settings
-
+# Settings
 VERSION='1.2.0'
-UPLOAD_INTERVAL=5           # seconds between uploads
-MIN_FOLDERS=6               # a complete site has at least this many in SYNC/SYSTEM
+UPLOAD_INTERVAL=5 # seconds between uploads
+MIN_FOLDERS=6     # a complete site has at least this many in SYNC/SYSTEM
 
 REMOTE="$CONNECT_ID@$SITE::$CONNECT_ID/SYNC"
 NAME_FILE='.name'
@@ -37,18 +32,16 @@ EXCLUSIONS=(
   --exclude '.pwd'
   --exclude 'Sync Log.txt'
 )
-##
-#———————————————————————————————————————— keys
 
+# Keys
 KEY_UPLOAD='U'
 KEY_DOWNLOAD='D'
 KEY_NAME='N'
 KEY_QUIT='Q'
 KEY_YES='Y'
 KEY_NO='N'
-##
-#———————————————————————————————————————— screen layout
 
+# Screen layout
 ROW_TITLE=3
 ROW_INTRO=5
 ROW_RULE=8
@@ -58,15 +51,14 @@ ROW_PROMPT=17
 ROW_STATUS=19
 ROW_END=21
 
-PROGRESS_WIDTH=70           # upload marks per line
-MAX_ERROR=45                # characters of an error that fit in the status line
+PROGRESS_WIDTH=70 # upload marks per line
+MAX_ERROR=45      # characters of an error that fit in the status line
 
 BOLD=$'\e[1m'
 PLAIN=$'\e[0m'
 RULE='———————————————————————————————————————————————————————————————————————————'
-##
-#———————————————————————————————————————— text
 
+# Text
 TEXT_TITLE="Pwika Sync $VERSION"
 TEXT_INTRO_1='The folder SYNC contains your website.'
 TEXT_INTRO_2='Download to get the latest version, upload while you work.'
@@ -99,25 +91,18 @@ STATUS_CANCELED='Canceled'
 STATUS_INVALID="Invalid choice — press $KEY_QUIT to close"
 STATUS_NOTHING='Nothing to upload: the SYNC folder is missing or incomplete'
 STATUS_FAILED='Synchronization failed:'
-##
-#———————————————————————————————————————— state
 
-rsync=''                    # path to the rsync program
-password=''                 # the site's password, once known
-password_is_new=''          # 1 if it was typed, and isn't in the Keychain yet
-connected=''                # 1 once the server has accepted the password
-name=''                     # the person using this script
-editor=''                   # the last person to change the site
-error=''                    # what rsync said, if it failed
-status=''                   # message for the next time the menu is shown
-##
+# State
+rsync=''           # path to the rsync program
+password=''        # the site's password, once known
+password_is_new='' # 1 if it was typed, and isn't in the Keychain yet
+connected=''       # 1 once the server has accepted the password
+name=''            # the person using this script
+editor=''          # the last person to change the site
+error=''           # what rsync said, if it failed
+status=''          # message for the next time the menu is shown
 
-#:::::::::::::::::::::::::::::::::::::::: functionality
-#
-#   main() is called at the end of the file, since bash needs to have read
-#   a function before calling it.
-
-main(){
+main() {
   # SYNC is next to this script, wherever it's run from.
   cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
@@ -137,24 +122,20 @@ main(){
     ask "$ASK_COMMAND"
 
     case "$REPLY" in
-      "$KEY_UPLOAD")    upload ;;
-      "$KEY_DOWNLOAD")  download ;;
-      "$KEY_NAME")      change_name ;;
-      "$KEY_QUIT")      quit ;;
-      *)                status="$STATUS_INVALID" ;;
+      "$KEY_UPLOAD") upload ;;
+      "$KEY_DOWNLOAD") download ;;
+      "$KEY_NAME") change_name ;;
+      "$KEY_QUIT") quit ;;
+      *) status="$STATUS_INVALID" ;;
     esac
   done
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: main functions
+# --- Main functions ---
 
-#———————————————————————————————————————— connect
-#
-#   Contacts the server, asking for the password until it's accepted.
-#   Fails only if the server can't be reached. Also updates editor.
-
-connect(){
+# Contacts the server, asking for the password until it's accepted.
+# Fails only if the server can't be reached. Also updates editor.
+connect() {
   local warning=''
 
   while true; do
@@ -182,12 +163,9 @@ connect(){
   connected=1
   show_screen
 }
-##
-#———————————————————————————————————————— download
-#
-#   Replaces the local files with the site's, after asking.
 
-download(){
+# Replaces the local files with the site's, after asking.
+download() {
   connect || return
 
   if has_local_files; then
@@ -212,12 +190,9 @@ download(){
     status="$STATUS_FAILED $error"
   fi
 }
-##
-#———————————————————————————————————————— upload
-#
-#   Uploads every few seconds, until the space bar is pressed.
 
-upload(){
+# Uploads every few seconds, until the space bar is pressed.
+upload() {
   local key='' mark count=0
 
   if ! has_complete_site; then
@@ -252,12 +227,12 @@ upload(){
       show_status "$error"
     fi
 
-    if (( count == PROGRESS_WIDTH )); then
+    if ((count == PROGRESS_WIDTH)); then
       count=0
       show_line "$ROW_PROMPT" ''
     fi
-    count=$(( count + 1 ))
-    printf '\e[%d;%dH%s' "$ROW_PROMPT" $(( count + 4 )) "$mark"
+    count=$((count + 1))
+    printf '\e[%d;%dH%s' "$ROW_PROMPT" $((count + 4)) "$mark"
 
     # Without a terminal there's no space bar, and no pause between uploads.
     [[ -t 0 ]] || exit 1
@@ -267,26 +242,21 @@ upload(){
 
   status="$STATUS_UPLOADED"
 }
-##
-#———————————————————————————————————————— confirm_upload
-#
-#   Asks only if the upload would replace someone else's work.
 
-confirm_upload(){
+# Asks only if the upload would replace someone else's work.
+confirm_upload() {
   edited_by_someone_else || return 0
 
   case "$editor" in
-    *[Cc]reated*)  return 0 ;;
-    *[Uu]pdated*)  show_status "$WARN_UPDATED" ;;
-    *)             show_status "$WARN_EDITOR $editor" ;;
+    *[Cc]reated*) return 0 ;;
+    *[Uu]pdated*) show_status "$WARN_UPDATED" ;;
+    *) show_status "$WARN_EDITOR $editor" ;;
   esac
 
   confirm "$ASK_REPLACE_SITE"
 }
-##
-#———————————————————————————————————————— retry_or_quit
 
-retry_or_quit(){
+retry_or_quit() {
   show_screen
   show_status "$status"
   status=''
@@ -296,12 +266,9 @@ retry_or_quit(){
     quit
   fi
 }
-##
-#———————————————————————————————————————— quit
-#
-#   Closes the Terminal window this script is in, recognized by its tty.
 
-quit(){
+# Closes the Terminal window this script is in, recognized by its tty.
+quit() {
   local tty
 
   if [[ "${TERM_PROGRAM:-}" == 'Apple_Terminal' ]] && tty="$(tty)"; then
@@ -311,13 +278,10 @@ quit(){
   printf '\e[2J'
   exit 0
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: name and last editor
+# --- Name and last editor ---
 
-#———————————————————————————————————————— load_name
-
-load_name(){
+load_name() {
   if [[ -f "$NAME_FILE" ]]; then
     name="$(< "$NAME_FILE")"
   fi
@@ -326,10 +290,8 @@ load_name(){
     change_name
   fi
 }
-##
-#———————————————————————————————————————— change_name
 
-change_name(){
+change_name() {
   local answer valid='^[a-zA-Z. -]{2,30}$'
 
   show_screen
@@ -348,13 +310,10 @@ change_name(){
   name="$(capitalize "$answer")"
   echo "$name" > "$NAME_FILE"
 }
-##
-#———————————————————————————————————————— fetch_editor
-#
-#   Sets editor to the last person who changed the site, or '' if unknown.
-#   Fails if the server can't be reached or refuses the password.
 
-fetch_editor(){
+# Sets editor to the last person who changed the site, or '' if unknown.
+# Fails if the server can't be reached or refuses the password.
+fetch_editor() {
   local folder code
 
   editor=''
@@ -370,30 +329,22 @@ fetch_editor(){
   rm -rf "$folder"
 
   # 23 means that the connection worked, but the file doesn't exist.
-  (( code == 0 || code == 23 ))
+  ((code == 0 || code == 23))
 }
-##
-#———————————————————————————————————————— save_editor
 
-save_editor(){
+save_editor() {
   mkdir -p "SYNC/${EDITOR_FILE%/*}"
   printf '%s' "$name" > "SYNC/$EDITOR_FILE"
 }
-##
-#———————————————————————————————————————— edited_by_someone_else
 
-edited_by_someone_else(){
+edited_by_someone_else() {
   [[ -n "$editor" && "$editor" != "$name" ]]
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: password
-#
-#   Kept in the macOS Keychain, under the site's address.
+# --- Password, kept in the macOS Keychain ---
 
-#———————————————————————————————————————— ask_password([warning])
-
-ask_password(){
+# Usage: ask_password [WARNING]
+ask_password() {
   while [[ -z "$password" ]]; do
     show_screen
     show_status "${1:-}"
@@ -404,42 +355,33 @@ ask_password(){
   password_is_new=1
   show_screen
 }
-##
-#———————————————————————————————————————— saved_password
 
-saved_password(){
+saved_password() {
   security find-generic-password -s "$SITE" -a "$CONNECT_ID" -w 2> /dev/null
 }
-##
-#———————————————————————————————————————— save_password
-#
-#   "security -i" reads its command from standard input: as an argument,
-#   the password would be visible to other programs.
 
-save_password(){
+# "security -i" reads its command from standard input: as an argument,
+# the password would be visible to other programs.
+save_password() {
   local escaped
 
+  # ${password//...} would need different escaping in newer versions of bash.
+  # shellcheck disable=SC2001
   escaped="$(sed 's/[\\"]/\\&/g' <<< "$password")"
   printf 'add-generic-password -U -s "%s" -a "%s" -w "%s"\n' "$SITE" "$CONNECT_ID" "$escaped" |
     security -i &> /dev/null
   password_is_new=''
 }
-##
-#———————————————————————————————————————— forget_password
 
-forget_password(){
+forget_password() {
   security delete-generic-password -s "$SITE" -a "$CONNECT_ID" &> /dev/null
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: files
+# --- Files ---
 
-#———————————————————————————————————————— find_rsync
-#
-#   Homebrew's rsync, on Apple silicon or Intel: the one included with macOS
-#   can't connect to the server. To use another, set RSYNC to its path.
-
-find_rsync(){
+# Homebrew's rsync, on Apple silicon or Intel: the one included with macOS
+# can't connect to the server. To use another, set RSYNC to its path.
+find_rsync() {
   local path
 
   for path in "${RSYNC:-}" /opt/homebrew/bin/rsync /usr/local/bin/rsync; do
@@ -451,12 +393,10 @@ find_rsync(){
 
   fail 'rsync is missing. Install it with: brew install rsync'
 }
-##
-#———————————————————————————————————————— run_rsync(from, to)
-#
-#   Makes the second folder identical to the first, or sets error.
 
-run_rsync(){
+# Makes the second folder identical to the first, or sets error.
+# Usage: run_rsync FROM TO
+run_rsync() {
   local code
 
   error="$(
@@ -470,113 +410,91 @@ run_rsync(){
   error="${error:0:MAX_ERROR}"
   return "$code"
 }
-##
-#———————————————————————————————————————— has_local_files
 
-has_local_files(){
+has_local_files() {
   [[ -n "$(ls SYNC 2> /dev/null)" ]]
 }
-##
-#———————————————————————————————————————— has_complete_site
 
-has_complete_site(){
+has_complete_site() {
   local folder count=0
 
   for folder in SYNC/SYSTEM/*/; do
     if [[ -d "$folder" ]]; then
-      count=$(( count + 1 ))
+      count=$((count + 1))
     fi
   done
 
-  (( count >= MIN_FOLDERS ))
+  ((count >= MIN_FOLDERS))
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: screen
+# --- Screen ---
 
-#———————————————————————————————————————— show_screen
-#
-#   The menu appears only once the server has accepted the password.
-
-show_screen(){
+# The menu appears only once the server has accepted the password.
+show_screen() {
   printf '\e[2J'
-  show_line "$ROW_TITLE"           "$BOLD$TEXT_TITLE$PLAIN"
-  show_line "$ROW_INTRO"           "$TEXT_INTRO_1"
-  show_line "$(( ROW_INTRO + 1 ))" "$TEXT_INTRO_2"
-  show_line "$ROW_RULE"            "$RULE"
-  show_line "$ROW_SITE"            "$BOLD$TEXT_SITE$PLAIN"
-  show_line "$(( ROW_SITE + 1 ))"  "$BOLD$TEXT_USER$PLAIN"
-  show_line "$(( ROW_SITE + 2 ))"  "$BOLD$TEXT_NAME $name$PLAIN"
+  show_line "$ROW_TITLE" "$BOLD$TEXT_TITLE$PLAIN"
+  show_line "$ROW_INTRO" "$TEXT_INTRO_1"
+  show_line "$((ROW_INTRO + 1))" "$TEXT_INTRO_2"
+  show_line "$ROW_RULE" "$RULE"
+  show_line "$ROW_SITE" "$BOLD$TEXT_SITE$PLAIN"
+  show_line "$((ROW_SITE + 1))" "$BOLD$TEXT_USER$PLAIN"
+  show_line "$((ROW_SITE + 2))" "$BOLD$TEXT_NAME $name$PLAIN"
 
   if [[ -n "$connected" ]]; then
-    show_line "$ROW_MENU"           "$TEXT_UPLOAD"
-    show_line "$(( ROW_MENU + 1 ))" "$TEXT_DOWNLOAD"
+    show_line "$ROW_MENU" "$TEXT_UPLOAD"
+    show_line "$((ROW_MENU + 1))" "$TEXT_DOWNLOAD"
   fi
 
   show_status
 }
-##
-#———————————————————————————————————————— show_line(row, text)
 
-show_line(){
+# Usage: show_line ROW TEXT
+show_line() {
   printf '\e[%d;1H\e[K    %s' "$1" "$2"
 }
-##
-#———————————————————————————————————————— show_status([message])
-#
-#   Writes the message over a horizontal rule.
 
-show_status(){
+# Writes the message over a horizontal rule.
+# Usage: show_status [MESSAGE]
+show_status() {
   show_line "$ROW_STATUS" "$RULE"
 
   if [[ -n "${1:-}" ]]; then
     printf '\e[%d;6H %s%s%s ' "$ROW_STATUS" "$BOLD" "$1" "$PLAIN"
   fi
 }
-##
-#———————————————————————————————————————— ask(question)
-#
-#   Waits for a key, and sets REPLY to it in upper case.
 
-ask(){
+# Waits for a key, and sets REPLY to it in upper case.
+# Usage: ask QUESTION
+ask() {
   show_line "$ROW_PROMPT" "$1: ___"
   printf '\e[2D'
   IFS='' read -r -n 1 REPLY || exit 1
   REPLY="$(tr '[:lower:]' '[:upper:]' <<< "$REPLY")"
 }
-##
-#———————————————————————————————————————— confirm(question)
 
-confirm(){
+# Usage: confirm QUESTION
+confirm() {
   ask "$BOLD$1 ($KEY_YES/$KEY_NO)$PLAIN"
   [[ "$REPLY" == "$KEY_YES" ]]
 }
-##
-#———————————————————————————————————————— restore_terminal
-#
-#   Control-C at the password prompt would leave typing invisible.
 
-restore_terminal(){
+# Control-C at the password prompt would leave typing invisible.
+restore_terminal() {
   stty sane 2> /dev/null
   printf '\e[%d;1H\n' "$ROW_END"
 }
-##
 
-#:::::::::::::::::::::::::::::::::::::::: utility functions
+# --- Utility functions ---
 
-#———————————————————————————————————————— check_settings
-
-check_settings(){
+check_settings() {
   if [[ -z "$SITE" || -z "$CONNECT_ID" || "$SITE" == 'example.pwika.com' ]]; then
     fail 'fill in SITE and CONNECT_ID at the top of the script'
   fi
 }
-##
-#———————————————————————————————————————— capitalize(words)
-#
-#   JEAN-philippe smith -> Jean-Philippe Smith
 
-capitalize(){
+# JEAN-philippe smith -> Jean-Philippe Smith
+# Usage: capitalize WORDS
+capitalize() {
   awk '{
     start = 1
     for (i = 1; i <= length($0); i++) {
@@ -586,16 +504,11 @@ capitalize(){
     }
   }' <<< "$1"
 }
-##
-#———————————————————————————————————————— fail(message)
 
-fail(){
+# Usage: fail MESSAGE
+fail() {
   echo "pwika-sync.sh: $1" >&2
   exit 1
 }
-##
 
 main "$@"
-
-#:::::::::::::::::::::::::::::::::::::::: fin
-
