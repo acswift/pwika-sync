@@ -63,7 +63,7 @@ RULE='————————————————————————�
 
 # Text
 TEXT_TITLE="Pwika Sync $VERSION"
-TEXT_INTRO_1='The folder SYNC contains your website.'
+TEXT_INTRO_1="The folder ${BOLD}SYNC$PLAIN contains your website."
 TEXT_INTRO_2='Download to get the latest version, upload while you work.'
 TEXT_SITE="website: $SITE"
 TEXT_USER="   user: $CONNECT_ID"
