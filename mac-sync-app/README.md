@@ -27,6 +27,8 @@ Click **Click here to get started…** to open the settings panel:
 3. click **Set Folder** and choose a project folder: the first download puts `SYNC` in it
 4. click **Done**
 
+Site management happens in the app settings. Open settings with **cmd-comma** or via the Pwika Sync menu.
+
 ## Using It
 
 | button | what it does |
