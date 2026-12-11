@@ -4,6 +4,8 @@
 
 `pwika-sync.command` keeps a website's `SYNC` folder identical to the copy on the server. It does the same job as the [Mac app](../mac-sync-app/), in a Terminal window.
 
+![The script in two Terminal windows: waiting for a key, and uploading](../images/script.png)
+
 ## Setting Up
 
 1. install rsync with [Homebrew](https://brew.sh) (the version included with macOS can't connect to a Pwika server):
