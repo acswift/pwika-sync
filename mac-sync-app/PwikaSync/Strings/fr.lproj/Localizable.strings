@@ -36,7 +36,7 @@
 
 // News
 
-"News.language" = "en";
+"News.language" = "fr";
 "News.Placeholder.text" = "<h1>Pwika Sync</h1><p>Click on <b>Click Here to get started…</b> to add your website<br>credentials. Connect to <b>Pwika Cloud</b> to see your modifications.";
 "News.Placeholder.message" = "";
 
