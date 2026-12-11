@@ -183,8 +183,8 @@ internal enum L10n {
       internal static let update = L10n.tr("Localizable", "Preference.Button.update", fallback: "Save")
     }
     internal enum Help {
-      /// Pwika is free — create an account at <a href="https://pwika.com/fromsync">pwika.com</a>.
-      internal static let html = L10n.tr("Localizable", "Preference.Help.html", fallback: "Pwika is free — create an account at <a href=\"https://pwika.com/fromsync\">pwika.com</a>.")
+      /// Visit <a href="https://github.com/acswift/pwika">github.com/acswift/pwika</a> for information.
+      internal static let html = L10n.tr("Localizable", "Preference.Help.html", fallback: "Visit <a href=\"https://github.com/acswift/pwika\">github.com/acswift/pwika</a> for information.")
     }
     internal enum Label {
       /// Connect ID
@@ -237,8 +237,8 @@ internal enum L10n {
       internal static let update = L10n.tr("Localizable", "Preference.Tooltip.update", fallback: "Save the changes to this configuration")
       /// The address of the website without http or /
       internal static let url = L10n.tr("Localizable", "Preference.Tooltip.url", fallback: "The address of the website without http or /")
-      /// Visit pwika.com in your browser.
-      internal static let visitLink = L10n.tr("Localizable", "Preference.Tooltip.visitLink", fallback: "Visit pwika.com in your browser.")
+      /// Visit github.com/acswift/pwika in your browser.
+      internal static let visitLink = L10n.tr("Localizable", "Preference.Tooltip.visitLink", fallback: "Visit github.com/acswift/pwika in your browser.")
     }
   }
 }
