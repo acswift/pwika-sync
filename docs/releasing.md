@@ -8,7 +8,7 @@ Certificates and keys stay in your Keychain: never commit them to the repo.
 
 ## 1. Merge and Set the Version
 
-1. merge the work into `stable` through a pull request from `beta`
+1. merge the work into `main` through a pull request
 2. in Xcode, click the project at the top left, then each target (**Pwika Sync** and **Pwika Sync Beta**), **General** tab:
    - **Version** (`MARKETING_VERSION`): the version users see, for example `1.1.0`
    - **Build** (`CURRENT_PROJECT_VERSION`): a number that goes up with every build you send out
