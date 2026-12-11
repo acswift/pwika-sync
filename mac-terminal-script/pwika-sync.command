@@ -51,6 +51,9 @@ ROW_PROMPT=17
 ROW_STATUS=19
 ROW_END=21
 
+WINDOW_ROWS=20
+WINDOW_COLUMNS=83 # the rule, with 4 spaces on each side
+
 PROGRESS_WIDTH=70 # upload marks per line
 MAX_ERROR=45      # characters of an error that fit in the status line
 
@@ -60,7 +63,7 @@ RULE='————————————————————————�
 
 # Text
 TEXT_TITLE="Pwika Sync $VERSION"
-TEXT_INTRO_1='The folder SYNC contains your website.'
+TEXT_INTRO_1="The folder ${BOLD}SYNC$PLAIN contains your website."
 TEXT_INTRO_2='Download to get the latest version, upload while you work.'
 TEXT_SITE="website: $SITE"
 TEXT_USER="   user: $CONNECT_ID"
@@ -81,11 +84,13 @@ WARN_UPDATED='The site has been updated: download before uploading'
 WARN_NAME='2-30 letters, dash, period & space — no accents'
 WARN_PASSWORD='Wrong user or password: try again, or control-C to quit'
 
-STATUS_CONNECTING="Connecting to $SITE..."
-STATUS_DOWNLOADING="Downloading from $SITE — please wait..."
+# In these three, only the site's name is bold.
+STATUS_CONNECTING="${PLAIN}Connecting to $BOLD$SITE$PLAIN..."
+STATUS_DOWNLOADING="${PLAIN}Downloading from $BOLD$SITE$PLAIN — please wait..."
+STATUS_UPLOADING="${PLAIN}Synchronizing with $BOLD$SITE$PLAIN — press space to stop"
+
 STATUS_WAIT='Do not close this window'
 STATUS_DOWNLOADED='Download complete'
-STATUS_UPLOADING="Synchronizing with $SITE — press space to stop"
 STATUS_UPLOADED='Uploading stopped'
 STATUS_CANCELED='Canceled'
 STATUS_INVALID="Invalid choice — press $KEY_QUIT to close"
@@ -109,6 +114,7 @@ main() {
   check_settings
   find_rsync
   trap restore_terminal EXIT
+  set_up_window
 
   load_name
   until connect; do
@@ -428,6 +434,13 @@ has_complete_site() {
 }
 
 # --- Screen ---
+
+# Gives the Terminal window the right size, and the site's name as its title.
+set_up_window() {
+  [[ -t 1 ]] || return 0
+  printf '\e[8;%d;%dt' "$WINDOW_ROWS" "$WINDOW_COLUMNS"
+  printf '\e]0;%s\a' "$SITE"
+}
 
 # The menu appears only once the server has accepted the password.
 show_screen() {
