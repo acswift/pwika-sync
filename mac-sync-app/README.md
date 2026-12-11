@@ -27,6 +27,8 @@ Click **Click here to get started…** to open the settings panel:
 3. click **Set Folder** and choose a project folder: the first download puts `SYNC` in it
 4. click **Done**
 
+The list of sites is in the settings panel too. To open it again later, choose **Pwika Sync → Settings…** or press **⌘,** (Command-comma): that's where you add, modify or remove sites.
+
 ## Using It
 
 | button | what it does |
