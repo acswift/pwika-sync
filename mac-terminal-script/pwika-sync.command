@@ -51,6 +51,9 @@ ROW_PROMPT=17
 ROW_STATUS=19
 ROW_END=21
 
+WINDOW_ROWS=20
+WINDOW_COLUMNS=83 # the rule, with 4 spaces on each side
+
 PROGRESS_WIDTH=70 # upload marks per line
 MAX_ERROR=45      # characters of an error that fit in the status line
 
@@ -60,6 +63,7 @@ RULE='————————————————————————�
 
 # Text
 TEXT_TITLE="Pwika Sync $VERSION"
+TEXT_WINDOW="$SITE — Pwika Sync"
 TEXT_INTRO_1='The folder SYNC contains your website.'
 TEXT_INTRO_2='Download to get the latest version, upload while you work.'
 TEXT_SITE="website: $SITE"
@@ -109,6 +113,7 @@ main() {
   check_settings
   find_rsync
   trap restore_terminal EXIT
+  set_up_window
 
   load_name
   until connect; do
@@ -428,6 +433,13 @@ has_complete_site() {
 }
 
 # --- Screen ---
+
+# Gives the Terminal window the right size, and the site's name as its title.
+set_up_window() {
+  [[ -t 1 ]] || return 0
+  printf '\e[8;%d;%dt' "$WINDOW_ROWS" "$WINDOW_COLUMNS"
+  printf '\e]0;%s\a' "$TEXT_WINDOW"
+}
 
 # The menu appears only once the server has accepted the password.
 show_screen() {
